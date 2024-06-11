@@ -2,20 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guestbook</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <h1>Guestbook</h1>
-  <p>Leave a message below.</p>
+  <main class="card">
+    <h1>Guestbook</h1>
+    <p class="subtitle">Leave a message below.</p>
 
-  <form>
-    <input type="text" placeholder="Your message" />
-    <button type="submit">Sign</button>
-  </form>
+    <form class="entry-form">
+      <input type="text" placeholder="Your message" />
+      <button type="submit">Sign</button>
+    </form>
 
-  <ul>
-    <li>Ada — Hello from 1843!</li>
-    <li>Alan — Can machines think?</li>
-  </ul>
+    <ul class="messages">
+      <li class="message"><strong>Ada</strong> — Hello from 1843!</li>
+      <li class="message"><strong>Alan</strong> — Can machines think?</li>
+    </ul>
+  </main>
 </body>
 </html>
