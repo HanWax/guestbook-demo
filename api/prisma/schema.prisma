@@ -1,0 +1,16 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// One model = one table. Each saved message is one row.
+model Message {
+  id        Int      @id @default(autoincrement())
+  author    String
+  text      String
+  createdAt DateTime @default(now())
+}

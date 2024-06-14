@@ -1,37 +1,43 @@
-import { useState } from "react";
-
-// TypeScript: we describe the shape of our data once.
-// Now the editor flags mistakes (e.g. typing msg.txt) before we ever run it.
-type Message = {
-  id: number;
-  author: string;
-  text: string;
-};
+import { useEffect, useState } from "react";
+import { listMessages, createMessage, type Message } from "./api";
 
 export default function App() {
-  // State lives in one place. React re-renders the view when it changes.
-  const [messages, setMessages] = useState<Message[]>([
-    { id: 1, author: "Ada", text: "Hello from 1843!" },
-    { id: 2, author: "Alan", text: "Can machines think?" },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  function handleSubmit(event: React.FormEvent) {
+  // On load, READ the messages from the API (they now live in a database).
+  useEffect(() => {
+    listMessages()
+      .then(setMessages)
+      .catch(() => setError("Could not reach the API"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const text = draft.trim();
     if (!text) return;
-    setMessages([{ id: Date.now(), author: "You", text }, ...messages]);
-    setDraft("");
+    try {
+      // CREATE: the message is saved on the server, then shown.
+      const saved = await createMessage({ author: "You", text });
+      setMessages([saved, ...messages]);
+      setDraft("");
+      setError(null);
+    } catch {
+      setError("Could not save message");
+    }
   }
 
-  // No querySelector. No manual DOM updates. No two-counter syncing.
-  // The UI is just a function of state: change state -> the whole view updates.
   return (
     <main className="card">
       <h1>
         Guestbook <span className="badge">{messages.length}</span>
       </h1>
-      <p className="subtitle">Leave a message below.</p>
+      <p className="subtitle">
+        Now backed by a real API and database — refresh and your message stays.
+      </p>
 
       <form className="entry-form" onSubmit={handleSubmit}>
         <input
@@ -44,13 +50,18 @@ export default function App() {
         <button type="submit">Sign</button>
       </form>
 
-      <ul className="messages">
-        {messages.map((msg) => (
-          <li className="message" key={msg.id}>
-            <strong>{msg.author}</strong> — {msg.text}
-          </li>
-        ))}
-      </ul>
+      {error && <p className="error">{error}</p>}
+      {loading ? (
+        <p className="subtitle">Loading…</p>
+      ) : (
+        <ul className="messages">
+          {messages.map((m) => (
+            <li className="message" key={m.id}>
+              <strong>{m.author}</strong> — {m.text}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <p className="footer-count">{messages.length} messages so far</p>
     </main>
