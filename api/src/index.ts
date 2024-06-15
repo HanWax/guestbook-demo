@@ -1,19 +1,13 @@
 import express from "express";
 import cors from "cors";
-import { z } from "zod";
 import { prisma } from "./db";
+import { NewMessage } from "./validation";
 
 const app = express();
 
 app.use(express.json());
 // Only allow our frontend to call this API.
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? "*" }));
-
-// Validate incoming data has the right shape before we save anything.
-const NewMessage = z.object({
-  author: z.string().min(1).max(40),
-  text: z.string().min(1).max(280),
-});
 
 // READ — GET /api/messages
 app.get("/api/messages", async (_req, res) => {
