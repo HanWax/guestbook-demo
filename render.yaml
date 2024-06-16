@@ -1,0 +1,39 @@
+# Render Blueprint — the whole stack as code, in one file.
+# Pushing this to your repo's main branch provisions all three boxes and wires them together.
+# Validate before relying on it: `render blueprint validate` (Render CLI), or generate a
+# guaranteed-correct file from the Render dashboard ("Generate Blueprint").
+
+databases:
+  - name: guestbook-db
+    plan: free          # free Postgres is great for a demo; check current limits/expiry
+
+services:
+  # The API box — a long-running Node process.
+  - type: web
+    name: guestbook-api
+    runtime: node
+    rootDir: api
+    plan: free          # free web services sleep after ~15 min idle (cold start on first hit)
+    buildCommand: npm install && npx prisma generate && npm run build && npx prisma migrate deploy
+    startCommand: npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: guestbook-db
+          property: connectionString
+      - key: CORS_ORIGIN
+        sync: false     # set to the deployed frontend URL in the dashboard
+      - key: PORT
+        value: "10000"  # Render's default web port
+
+  # The frontend box — a static build served from a CDN. No server runs.
+  - type: web
+    name: guestbook-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false     # set to the deployed API URL in the dashboard, then redeploy
