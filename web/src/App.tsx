@@ -33,7 +33,7 @@ export default function App() {
   return (
     <main className="card">
       <h1>
-        Guestbook <span className="badge">{messages.length}</span>
+        Visitor Book <span className="badge">{messages.length}</span>
       </h1>
       <p className="subtitle">
         Now backed by a real API and database — refresh and your message stays.
